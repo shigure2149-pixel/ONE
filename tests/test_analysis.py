@@ -8,6 +8,7 @@ from backend.analysis import (
     load_reviews,
     prepare_reviews,
     tokenize,
+    top_reviews,
 )
 
 DATA_PATH = "data/sample_reviews.csv"
@@ -77,3 +78,40 @@ def test_compute_summary_empty_dataframe():
     summary = compute_summary(df)
     assert summary["total_reviews"] == 0
     assert summary["reviews_over_time"] == []
+    assert summary["sentiment_highlights"] == {"positive": [], "negative": []}
+
+
+def test_top_reviews_ranks_by_sentiment_strength():
+    df = load_reviews(DATA_PATH)
+
+    positive_top = top_reviews(df, "positive", top_n=3)
+    assert [r["rank"] for r in positive_top] == [1, 2, 3]
+    assert all(r["sentiment_score"] >= 0 for r in positive_top)
+    # Ranked strongest-first (non-increasing sentiment score).
+    scores = [r["sentiment_score"] for r in positive_top]
+    assert scores == sorted(scores, reverse=True)
+
+    negative_top = top_reviews(df, "negative", top_n=3)
+    assert [r["rank"] for r in negative_top] == [1, 2, 3]
+    assert all(r["sentiment_score"] <= 0 for r in negative_top)
+    # Ranked most-negative-first (non-decreasing sentiment score).
+    neg_scores = [r["sentiment_score"] for r in negative_top]
+    assert neg_scores == sorted(neg_scores)
+
+
+def test_top_reviews_empty_when_no_matching_sentiment():
+    df = load_reviews(DATA_PATH)
+    only_positive = df[df["sentiment"] == "positive"]
+    assert top_reviews(only_positive, "negative", top_n=3) == []
+
+
+def test_compute_summary_includes_sentiment_highlights():
+    df = load_reviews(DATA_PATH)
+    summary = compute_summary(df)
+    highlights = summary["sentiment_highlights"]
+    assert len(highlights["positive"]) == 3
+    assert len(highlights["negative"]) == 3
+    for r in highlights["positive"] + highlights["negative"]:
+        assert set(r) == {
+            "rank", "id", "date", "product", "rating", "review_text", "sentiment_score",
+        }

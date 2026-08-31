@@ -40,6 +40,21 @@ class ProductStat(BaseModel):
     avg_rating: float
 
 
+class HighlightReview(BaseModel):
+    rank: int
+    id: int
+    date: str
+    product: str
+    rating: float
+    review_text: str
+    sentiment_score: int
+
+
+class SentimentHighlights(BaseModel):
+    positive: list[HighlightReview]
+    negative: list[HighlightReview]
+
+
 class Summary(BaseModel):
     total_reviews: int
     average_rating: float
@@ -48,6 +63,7 @@ class Summary(BaseModel):
     reviews_over_time: list[MonthlyPoint]
     top_keywords: list[KeywordCount]
     products: list[ProductStat]
+    sentiment_highlights: SentimentHighlights
 
 
 class UploadResult(BaseModel):

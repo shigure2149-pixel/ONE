@@ -131,6 +131,38 @@ def prepare_reviews(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def top_reviews(df: pd.DataFrame, sentiment: str, top_n: int = 3) -> list[dict]:
+    """Rank reviews of a given sentiment by how strongly they match it.
+
+    Positive reviews are ranked by highest sentiment score (ties broken by
+    higher rating, then more recent date); negative reviews by lowest
+    (most negative) sentiment score (ties broken by lower rating, then more
+    recent date). Returns a 1-indexed ranking (`rank` field).
+    """
+    subset = df[df["sentiment"] == sentiment]
+    if subset.empty:
+        return []
+
+    most_negative_first = sentiment == "negative"
+    subset = subset.sort_values(
+        ["sentiment_score", "rating", "date"],
+        ascending=[most_negative_first, most_negative_first, False],
+    )
+
+    return [
+        {
+            "rank": rank,
+            "id": int(row.id),
+            "date": row.date.strftime("%Y-%m-%d"),
+            "product": row.product,
+            "rating": row.rating,
+            "review_text": row.review_text,
+            "sentiment_score": int(row.sentiment_score),
+        }
+        for rank, row in enumerate(subset.head(top_n).itertuples(), start=1)
+    ]
+
+
 def compute_summary(df: pd.DataFrame) -> dict:
     """Compute aggregate stats used by the dashboard."""
     if df.empty:
@@ -142,6 +174,7 @@ def compute_summary(df: pd.DataFrame) -> dict:
             "reviews_over_time": [],
             "top_keywords": [],
             "products": [],
+            "sentiment_highlights": {"positive": [], "negative": []},
         }
 
     sentiment_counts = df["sentiment"].value_counts().to_dict()
@@ -185,6 +218,11 @@ def compute_summary(df: pd.DataFrame) -> dict:
         for row in product_rows.itertuples()
     ]
 
+    sentiment_highlights = {
+        "positive": top_reviews(df, "positive", top_n=3),
+        "negative": top_reviews(df, "negative", top_n=3),
+    }
+
     return {
         "total_reviews": int(len(df)),
         "average_rating": round(float(df["rating"].mean()), 2),
@@ -193,4 +231,5 @@ def compute_summary(df: pd.DataFrame) -> dict:
         "reviews_over_time": reviews_over_time,
         "top_keywords": top_keywords,
         "products": products,
+        "sentiment_highlights": sentiment_highlights,
     }

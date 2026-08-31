@@ -144,6 +144,36 @@ function renderKeywords(summary) {
     .join("");
 }
 
+function renderRanking(listId, countId, sentiment, items, totalCount) {
+  $(countId).textContent = `${totalCount.toLocaleString("ja-JP")} 件`;
+  const list = $(listId);
+  if (!items.length) {
+    list.innerHTML = '<li class="ranking-empty">該当するレビューがありません。</li>';
+    return;
+  }
+  list.innerHTML = items
+    .map(
+      (r) => `<li class="ranking-item ${sentiment}">
+        <span class="rank-badge">${r.rank}</span>
+        <div class="rank-body">
+          <div class="rank-meta">
+            <span>${escapeHtml(r.product)}</span>
+            <span>★${r.rating}</span>
+            <span>${escapeHtml(r.date)}</span>
+          </div>
+          <div class="rank-text">${escapeHtml(r.review_text)}</div>
+        </div>
+      </li>`
+    )
+    .join("");
+}
+
+function renderRankings(summary) {
+  const { positive, negative } = summary.sentiment_highlights;
+  renderRanking("positiveRanking", "positiveCount", "positive", positive, summary.sentiment_counts.positive);
+  renderRanking("negativeRanking", "negativeCount", "negative", negative, summary.sentiment_counts.negative);
+}
+
 function renderProductTable(summary) {
   const tbody = document.querySelector("#productTable tbody");
   tbody.innerHTML = summary.products
@@ -161,6 +191,7 @@ async function renderSummary() {
   renderTrendChart(summary);
   renderKeywords(summary);
   renderProductTable(summary);
+  renderRankings(summary);
 }
 
 async function renderReviews() {

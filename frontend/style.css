@@ -119,6 +119,62 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
   font-weight: 600;
 }
 
+.ranking-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.ranking-col-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.ranking-col-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+.ranking-col-header.positive .dot { background: var(--positive); }
+.ranking-col-header.negative .dot { background: var(--negative); }
+.ranking-count { margin-left: auto; font-weight: 600; color: var(--text-muted); }
+
+.ranking-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.ranking-item {
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.ranking-item .rank-badge {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #fff;
+}
+.ranking-item.positive .rank-badge { background: var(--positive); }
+.ranking-item.negative .rank-badge { background: var(--negative); }
+
+.ranking-item .rank-body { flex: 1; min-width: 0; }
+.ranking-item .rank-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.ranking-item .rank-text { font-size: 0.88rem; line-height: 1.5; }
+.ranking-empty { color: var(--text-muted); font-size: 0.85rem; }
+
+@media (max-width: 800px) {
+  .ranking-grid { grid-template-columns: 1fr; }
+}
+
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .data-table th, .data-table td {
   text-align: left;
